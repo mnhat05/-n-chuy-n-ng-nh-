@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tạo tài khoản — AI Vision</title>
+  <link href="vendor/bootstrap.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/vision-studio.css" rel="stylesheet">
+</head>
+<body class="app-body studio-auth">
+<div id="nav"></div>
+<main class="auth-page">
+  <section class="auth-layout">
+    <aside class="auth-visual">
+      <a class="auth-brand text-decoration-none" href="/index.html"><span class="brand-mark">✦</span> AI Vision</a>
+      <div class="auth-art" aria-hidden="true"><img src="assets/vision-art.svg" alt=""></div>
+      <div class="auth-message">
+        <h1>Một góc nhìn mới<br>cho mỗi hình ảnh.</h1>
+        <p>Tạo tài khoản để lưu kết quả nhận diện và tiếp tục phân tích khi bạn cần.</p>
+      </div>
+      <div class="auth-feature"><span>✓</span> Bắt đầu phân tích ảnh chỉ sau vài bước</div>
+    </aside>
+    <section class="auth-form-panel"><div class="auth-kicker">BẮT ĐẦU SỬ DỤNG</div>
+      <h2>Tạo tài khoản</h2>
+      <p class="auth-subtitle">Điền thông tin bên dưới để bắt đầu sử dụng AI Vision.</p>
+      <div id="msg" class="alert alert-danger d-none" role="alert"></div>
+      <form id="registerForm">
+        <div class="auth-field"><label class="form-label" for="rgName">Họ và tên</label>
+          <input id="rgName" class="form-control" placeholder="Tên hiển thị của bạn" autocomplete="name" maxlength="100" required></div>
+        <div class="auth-field"><label class="form-label" for="rgUser">Tên đăng nhập</label>
+          <input id="rgUser" class="form-control" placeholder="3–30 ký tự: chữ, số, dấu _" autocomplete="username" minlength="3" maxlength="30" pattern="[A-Za-z0-9_]{3,30}" required></div>
+        <div class="auth-field"><label class="form-label" for="rgPass">Mật khẩu</label>
+          <input id="rgPass" type="password" class="form-control" placeholder="Tối thiểu 6 ký tự" autocomplete="new-password" minlength="6" maxlength="72" required></div>
+        <div class="auth-field"><label class="form-label" for="rgPass2">Xác nhận mật khẩu</label>
+          <input id="rgPass2" type="password" class="form-control" placeholder="Nhập lại mật khẩu" autocomplete="new-password" minlength="6" maxlength="72" required></div>
+        <button id="btnRegister" class="btn btn-primary auth-submit w-100" type="submit">Tạo tài khoản <span class="ms-1">→</span></button>
+      </form>
+      <div class="auth-divider">hoặc</div>
+      <p class="auth-terms">Đã có tài khoản? <a href="/login.html">Đăng nhập</a></p>
+    <p class="auth-terms"><a href="/index.html">← Quay lại phân tích ảnh</a></p>
+    </section>
+  </section>
+</main>
+<div id="siteFooter"></div>
+<script src="vendor/bootstrap.bundle.min.js"></script>
+<script src="js/common.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  function showMsg(text) { $('msg').textContent = text; $('msg').classList.remove('d-none'); }
+  $('registerForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('msg').classList.add('d-none');
+    if ($('rgPass').value !== $('rgPass2').value) return showMsg('Mật khẩu nhập lại không khớp.');
+    $('btnRegister').disabled = true;
+    try {
+      await api('/api/register', { method: 'POST', body: {
+        username: $('rgUser').value.trim(), password: $('rgPass').value, full_name: $('rgName').value.trim()
+      } });
+      location.href = '/index.html';
+    } catch (error) {
+      showMsg(error.message);
+    } finally {
+      $('btnRegister').disabled = false;
+    }
+  });
+  initNav('register').then(user => { if (user) location.href = '/index.html'; });
+</script>
+</body>
+</html>

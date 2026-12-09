@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f5">
+  <title>Hướng dẫn sử dụng — AI Vision</title>
+  <link href="vendor/bootstrap.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/vision-studio.css" rel="stylesheet">
+  <link href="css/guide.css" rel="stylesheet">
+</head>
+<body class="app-body studio-guide">
+<div id="nav"></div>
+
+<main class="container-fluid app-container guide-container">
+  <div class="page-crumb"><span>Không gian làm việc</span><span class="crumb-separator">/</span><strong>Hướng dẫn sử dụng</strong></div>
+  <section class="guide-hero">
+    <div>
+      <div class="hero-kicker"><span class="hero-dot"></span> BẮT ĐẦU VỚI AI VISION</div>
+      <h1>Hướng dẫn sử dụng<br><span>các công cụ nhận diện ảnh</span></h1>
+      <p>Làm theo các bước dưới đây để chọn vùng ảnh, tùy chỉnh cách nhận diện và lưu kết quả.</p>
+    </div>
+    <a class="btn guide-hero-button" href="/index.html">✦ Mở trang phân tích</a>
+  </section>
+
+  <nav class="guide-toc" aria-label="Mục lục hướng dẫn">
+    <a href="#quick-start">Bắt đầu nhanh</a>
+    <a href="#recognition-settings">Tùy chỉnh nhận diện</a>
+    <a href="#read-results">Đọc kết quả</a>
+    <a href="#save-results">Lưu và tải ảnh</a>
+  </nav>
+
+  <section id="quick-start" class="guide-section">
+    <div class="guide-section-heading">
+      <span class="guide-eyebrow">QUY TRÌNH CƠ BẢN</span>
+      <h2>Phân tích ảnh trong 4 bước</h2>
+      <p>Ảnh được xử lý ngay trong trình duyệt. Mô hình chỉ bắt đầu chạy khi bạn bấm phân tích.</p>
+    </div>
+    <div class="guide-steps">
+      <article class="guide-card step-card">
+        <span class="step-index">01</span>
+        <h3>Chọn ảnh hoặc camera</h3>
+        <p>Tải ảnh JPG, PNG, WEBP tối đa 10 MB, kéo thả ảnh vào khu vực tải lên hoặc chụp bằng camera.</p>
+      </article>
+      <article class="guide-card step-card">
+        <span class="step-index">02</span>
+        <h3>Chọn vùng cần xem</h3>
+        <p>Kéo trực tiếp trên ảnh để khoanh vùng. Chọn <strong>Toàn ảnh</strong> để phân tích hết ảnh hoặc <strong>Xóa vùng</strong> để chọn lại.</p>
+      </article>
+      <article class="guide-card step-card">
+        <span class="step-index">03</span>
+        <h3>Điều chỉnh và phân tích</h3>
+        <p>Mở <strong>Tùy chỉnh nhận diện</strong> nếu cần, sau đó bấm <strong>Phân tích ảnh</strong>. Lần đầu có thể cần chờ tải mô hình.</p>
+      </article>
+      <article class="guide-card step-card">
+        <span class="step-index">04</span>
+        <h3>Xem và sử dụng kết quả</h3>
+        <p>Xem danh sách đối tượng, độ tin cậy, phần phân tích tổng quan hoặc sơ đồ tư duy ở khung kết quả.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="recognition-settings" class="guide-section">
+    <div class="guide-section-heading">
+      <span class="guide-eyebrow">TÙY CHỈNH NHẬN DIỆN</span>
+      <h2>Chọn thiết lập phù hợp</h2>
+      <p>Bạn có thể bắt đầu với thiết lập mặc định và đổi chế độ khi muốn tìm thêm vật thể.</p>
+    </div>
+    <div class="guide-settings">
+      <article class="guide-card setting-card">
+        <span class="setting-icon" aria-hidden="true">％</span>
+        <div>
+          <h3>Ngưỡng tin cậy</h3>
+          <p>Điều chỉnh mức tin cậy tối thiểu để hiển thị đối tượng. Ngưỡng thấp có thể hiện thêm kết quả nhưng cũng dễ có nhận diện sai; ngưỡng cao cho kết quả chọn lọc hơn.</p>
+          <small>Thay đổi ngưỡng sẽ lọc lại kết quả hiện có, không cần chạy nhận diện lại.</small>
+        </div>
+      </article>
+      <article class="guide-card setting-card">
+        <span class="setting-icon" aria-hidden="true">⌁</span>
+        <div>
+          <h3>Mức quét vật thể</h3>
+          <ul>
+            <li><strong>Nhanh:</strong> phù hợp khi cần kết quả nhanh, không quét bổ sung các vùng phóng to.</li>
+            <li><strong>Cân bằng:</strong> quét thêm vùng để tăng khả năng tìm vật thể nhỏ.</li>
+            <li><strong>Tối đa:</strong> quét nhiều vùng chồng lấn hơn; có thể lâu hơn nhưng hữu ích với vật thể nhỏ.</li>
+          </ul>
+          <small>Để quét thêm vùng phóng to, bật tùy chọn tương ứng. Chế độ Nhanh không chạy bước quét bổ sung.</small>
+        </div>
+      </article>
+      <article class="guide-card setting-card">
+        <span class="setting-icon" aria-hidden="true">✧</span>
+        <div>
+          <h3>Nhận diện mở rộng (OWL-ViT)</h3>
+          <p>Bật để tìm thêm nhãn ngoài các nhóm vật thể COCO-SSD hỗ trợ, ví dụ một số loại quạt. Mô hình cần Internet và lần đầu có thể tải lâu.</p>
+        </div>
+      </article>
+      <article class="guide-card setting-card">
+        <span class="setting-icon" aria-hidden="true">◎</span>
+        <div>
+          <h3>Gợi ý nội dung ảnh (MobileNet)</h3>
+          <p>Gợi ý loại bối cảnh hoặc nội dung trong vùng ảnh như trong nhà, đường phố hay công viên. Đây là gợi ý phân loại ảnh, <strong>không dùng để đếm vật thể</strong>.</p>
+        </div>
+      </article>
+    </div>
+    <div class="guide-callout"><strong>Lưu ý:</strong> Sau khi đổi chế độ quét hoặc các tùy chọn mô hình, hãy bấm <strong>Phân tích ảnh</strong> lại. Nếu không thấy vật thể nhỏ, thử khoanh vùng gần hơn hoặc chọn Cân bằng/Tối đa.</div>
+  </section>
+
+  <section id="read-results" class="guide-section">
+    <div class="guide-section-heading">
+      <span class="guide-eyebrow">KẾT QUẢ PHÂN TÍCH</span>
+      <h2>Hiểu các thông tin hiển thị</h2>
+    </div>
+    <div class="guide-results">
+      <article class="guide-card">
+        <span class="result-label">KẾT QUẢ</span>
+        <h3>Đối tượng và độ tin cậy</h3>
+        <p>Danh sách cho biết nhãn các đối tượng hệ thống nhận diện và độ tin cậy ước tính. Mô hình có thể bỏ sót hoặc phân loại sai, nhất là khi ảnh mờ, thiếu sáng, vật bị che hoặc không thuộc nhóm đã học.</p>
+      </article>
+      <article class="guide-card">
+        <span class="result-label">PHÂN TÍCH</span>
+        <h3>Tóm tắt nội dung ảnh</h3>
+        <p>Xem phần nhận xét tổng quan dựa trên đối tượng được tìm thấy và gợi ý nội dung ảnh. Đây là thông tin tham khảo do mô hình tạo ra, không phải kết luận đã được xác minh.</p>
+      </article>
+      <article class="guide-card">
+        <span class="result-label">SƠ ĐỒ TƯ DUY</span>
+        <h3>Nhóm các đối tượng</h3>
+        <p>Xem các nhóm đối tượng được phát hiện dưới dạng sơ đồ để dễ quan sát mối liên hệ và số lượng.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="save-results" class="guide-section save-section">
+    <div class="guide-section-heading">
+      <span class="guide-eyebrow">LƯU VÀ CHIA SẺ</span>
+      <h2>Lưu kết quả hoặc tải ảnh</h2>
+    </div>
+    <div class="guide-save-grid">
+      <article class="guide-card">
+        <h3>Lưu vào lịch sử</h3>
+        <p>Đăng nhập để bấm <strong>Lưu kết quả</strong> và xem lại các lần phân tích trong mục <strong>Lịch sử &amp; thống kê</strong>. Khách vẫn có thể nhận diện và tải ảnh nhưng không lưu được lịch sử.</p>
+      </article>
+      <article class="guide-card">
+        <h3>Tải ảnh kết quả</h3>
+        <p>Bấm <strong>Tải ảnh</strong> để tải ảnh PNG có khung đánh dấu đối tượng được nhận diện.</p>
+      </article>
+    </div>
+    <div class="guide-privacy"><span aria-hidden="true">⌑</span><p><strong>Quyền riêng tư:</strong> Ảnh gốc được xử lý trên trình duyệt, không gửi lên máy chủ. Khi lưu lịch sử, máy chủ chỉ nhận thông tin kết quả nhận diện, không lưu ảnh.</p></div>
+  </section>
+
+  <section class="guide-end">
+    <div><h2>Sẵn sàng thử chưa?</h2><p>Mở không gian phân tích và bắt đầu với một bức ảnh rõ nét.</p></div>
+    <a class="btn btn-primary" href="/index.html">Bắt đầu phân tích <span aria-hidden="true">→</span></a>
+  </section>
+</main>
+
+<div id="siteFooter"></div>
+<script src="vendor/bootstrap.bundle.min.js"></script>
+<script src="js/common.js"></script>
+<script>initNav('guide').catch(() => { window.location.href = '/index.html'; });</script>
+</body>
+</html>

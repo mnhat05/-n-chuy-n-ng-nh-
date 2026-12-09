@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập — AI Vision</title>
+  <link href="vendor/bootstrap.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/vision-studio.css" rel="stylesheet">
+</head>
+<body class="app-body studio-auth">
+<div id="nav"></div>
+<main class="auth-page">
+  <section class="auth-layout">
+    <aside class="auth-visual">
+      <a class="auth-brand text-decoration-none" href="/index.html"><span class="brand-mark">✦</span> AI Vision</a>
+      <div class="auth-art" aria-hidden="true"><img src="assets/vision-art.svg" alt=""></div>
+      <div class="auth-message">
+        <h1>Hiểu hình ảnh,<br>ngay tại nơi bạn làm việc.</h1>
+        <p>Phân tích hình ảnh rõ ràng, lưu kết quả và xem lại bất cứ lúc nào.</p>
+      </div>
+      <div class="auth-feature"><span>✓</span> Ảnh được xử lý trực tiếp trên trình duyệt</div>
+    </aside>
+    <section class="auth-form-panel"><div class="auth-kicker">ĐĂNG NHẬP TÀI KHOẢN</div>
+      <h2>Chào mừng trở lại</h2>
+      <p class="auth-subtitle">Đăng nhập để tiếp tục không gian làm việc của bạn.</p>
+      <div id="msg" class="alert alert-danger d-none" role="alert"></div>
+      <form id="loginForm">
+        <div class="auth-field"><label class="form-label" for="lgUser">Tên đăng nhập</label>
+          <input id="lgUser" class="form-control" placeholder="Nhập tên đăng nhập" autocomplete="username" required></div>
+        <div class="auth-field"><label class="form-label" for="lgPass">Mật khẩu</label>
+          <input id="lgPass" type="password" class="form-control" placeholder="Nhập mật khẩu" autocomplete="current-password" required></div>
+        <button id="btnLogin" class="btn btn-primary auth-submit w-100" type="submit">Đăng nhập <span class="ms-1">→</span></button>
+      </form>
+      <div class="auth-divider">hoặc</div>
+      <p class="auth-terms">Chưa có tài khoản? <a href="/register.html">Tạo tài khoản mới</a></p>
+      <p class="auth-terms"><a href="/index.html">← Quay lại phân tích ảnh không cần đăng nhập</a></p>
+    </section>
+  </section>
+</main>
+<div id="siteFooter"></div>
+<script src="vendor/bootstrap.bundle.min.js"></script>
+<script src="js/common.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  function showMsg(text) { $('msg').textContent = text; $('msg').classList.remove('d-none'); }
+  $('loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('msg').classList.add('d-none');
+    $('btnLogin').disabled = true;
+    try {
+      await api('/api/login', { method: 'POST', body: { username: $('lgUser').value.trim(), password: $('lgPass').value } });
+      location.href = '/index.html';
+    } catch (error) {
+      showMsg(error.message);
+    } finally {
+      $('btnLogin').disabled = false;
+    }
+  });
+  initNav('login').then(user => { if (user) location.href = '/index.html'; });
+</script>
+</body>
+</html>

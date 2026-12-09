@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 290" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="62" y1="82" x2="260" y2="226" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F7FAFF"/>
+      <stop offset="1" stop-color="#DFEAFE"/>
+    </linearGradient>
+    <linearGradient id="hill" x1="70" y1="150" x2="260" y2="238" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A9C8F8"/>
+      <stop offset="1" stop-color="#3F73D8"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="39" y1="35" x2="401" y2="251" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F7FAFF"/>
+    </linearGradient>
+    <filter id="shadow" x="15" y="12" width="410" height="270" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset dy="8"/>
+      <feGaussianBlur stdDeviation="10"/>
+      <feComposite in2="hardAlpha" operator="out"/>
+      <feColorMatrix values="0 0 0 0 0.12 0 0 0 0 0.28 0 0 0 0 0.58 0 0 0 0.14 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#82A4DC" fill-opacity=".16"/>
+    </pattern>
+  </defs>
+
+  <circle cx="372" cy="62" r="34" fill="#E8F0FE"/>
+  <circle cx="66" cy="226" r="25" fill="#EDF4FF"/>
+  <path d="M47 61V43h18m310 0h18v18M47 229v18h18m310 0h18v-18" stroke="#86A8DE" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="220" cy="145" r="126" stroke="#85A8DD" stroke-opacity=".18"/>
+  <circle cx="220" cy="145" r="102" stroke="#85A8DD" stroke-opacity=".13"/>
+
+  <g filter="url(#shadow)">
+    <rect x="39" y="35" width="362" height="216" rx="20" fill="url(#panel)" stroke="#DCE6F7"/>
+    <path d="M59 35h322a20 20 0 0 1 20 20v24H39V55a20 20 0 0 1 20-20Z" fill="#FDFEFF"/>
+    <circle cx="59" cy="57" r="4" fill="#4F7ED6"/>
+    <circle cx="73" cy="57" r="4" fill="#93B2E6"/>
+    <circle cx="87" cy="57" r="4" fill="#C9D8F2"/>
+    <rect x="102" y="53" width="112" height="8" rx="4" fill="#EEF3FC"/>
+
+    <rect x="50" y="88" width="218" height="145" rx="13" fill="url(#sky)" stroke="#E4ECF8"/>
+    <rect x="50" y="88" width="218" height="145" rx="13" fill="url(#dots)"/>
+    <circle cx="218" cy="116" r="14" fill="#FFD875"/>
+    <path d="m50 198 61-74 47 54 28-33 82 75v13H50v-35Z" fill="url(#hill)"/>
+    <path d="m50 211 54-45 33 20 39-25 92 48v24H50v-22Z" fill="#245DB5" fill-opacity=".68"/>
+    <path d="M113 124h38m-38 0v30m92-30h-25m25 0v24m-92 59h38m-38 0v-24m92 24h-25m25 0v-24" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <rect x="111" y="122" width="96" height="92" rx="8" stroke="#fff" stroke-width="1.5" stroke-dasharray="5 5"/>
+    <rect x="222" y="188" width="38" height="28" rx="9" fill="#fff" stroke="#D7E4F8"/>
+    <path d="m234 202 4 4 9-10" stroke="#4A78D1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <rect x="281" y="89" width="109" height="54" rx="12" fill="#F8FBFF" stroke="#E1E9F7"/>
+    <circle cx="299" cy="108" r="9" fill="#E7EFFC"/>
+    <path d="m295 108 3 3 6-7" stroke="#3D73D3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="313" y="102" width="61" height="5" rx="2.5" fill="#3F72CF"/>
+    <rect x="313" y="113" width="43" height="4" rx="2" fill="#C8D8F2"/>
+    <rect x="293" y="129" width="54" height="5" rx="2.5" fill="#DCE6F7"/>
+
+    <rect x="281" y="153" width="109" height="80" rx="12" fill="#fff" stroke="#E1E9F7"/>
+    <text x="294" y="172" fill="#4F6592" font-family="Arial,sans-serif" font-size="8" font-weight="700" letter-spacing=".5">ĐỘ TIN CẬY</text>
+    <text x="367" y="173" fill="#315DA8" font-family="Arial,sans-serif" font-size="11" font-weight="700">94%</text>
+    <rect x="294" y="181" width="83" height="5" rx="2.5" fill="#E8EFFA"/>
+    <rect x="294" y="181" width="72" height="5" rx="2.5" fill="#4F82DA"/>
+    <circle cx="299" cy="202" r="4" fill="#739CE1"/>
+    <rect x="309" y="199" width="57" height="5" rx="2.5" fill="#DDE7F7"/>
+    <circle cx="299" cy="217" r="4" fill="#BED1F1"/>
+    <rect x="309" y="214" width="43" height="5" rx="2.5" fill="#E4ECF8"/>
+  </g>
+</svg>

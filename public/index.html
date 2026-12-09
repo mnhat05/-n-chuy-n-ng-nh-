@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f5">
+  <title>AI Vision — Phân tích hình ảnh</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://storage.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://huggingface.co" crossorigin>
+  <link href="vendor/bootstrap.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/vision-studio.css" rel="stylesheet">
+</head>
+<body class="app-body studio-home">
+<div id="nav"></div>
+
+<main class="container-fluid app-container">
+  <div class="page-crumb"><span>Không gian làm việc</span><span class="crumb-separator">/</span><strong>Phân tích hình ảnh</strong></div>
+  <section class="page-heading studio-hero">
+    <div>
+      <div class="hero-kicker"><span class="hero-dot"></span> KHÔNG GIAN NHẬN DIỆN</div>
+      <h1>Khám phá hình ảnh.<br><span>Hiểu từng đối tượng.</span></h1>
+      <p>Tải ảnh hoặc sử dụng camera để nhận diện đối tượng, xem độ tin cậy và khám phá nội dung ảnh.</p>
+    </div>
+    <div class="hero-aside"><div class="hero-privacy"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3 3.8 6.4v5.1c0 4.6 3.2 7.6 8.2 9.5 5-1.9 8.2-4.9 8.2-9.5V6.4L12 3Z"/><path d="m8.5 12 2.4 2.4 4.8-5"/></svg><div><strong>Ảnh ở trên thiết bị của bạn</strong><small>Không gửi ảnh gốc đến máy chủ nhận diện</small></div></div><div class="model-badge"><span class="pulse-dot"></span><span id="modelBadge">Sẵn sàng chọn ảnh</span></div></div>
+  </section>
+
+  <div id="status" class="status-banner alert alert-info" role="status">Chọn ảnh, khoanh vùng cần nhận diện rồi bấm Phân tích ảnh. Mô hình chỉ được tải khi cần.</div>
+
+  <div class="workflow-steps" aria-label="Các bước phân tích">
+    <span class="workflow-step active"><b>1</b> Chọn ảnh</span><span class="workflow-connector"></span>
+    <span class="workflow-step"><b>2</b> Khoanh vùng</span><span class="workflow-connector"></span><span class="workflow-step"><b>3</b> Phân tích</span><span class="workflow-connector"></span>
+    <span class="workflow-step"><b>4</b> Xem kết quả</span>
+  </div>
+
+  <section class="workspace-grid">
+    <article class="workspace-card input-card">
+      <header class="card-heading">
+        <div class="heading-icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m4 17 5-5 4 4 3-3 5 5"/></svg></div>
+        <div><h2>Chọn ảnh cần phân tích</h2><p>Ảnh được xử lý trực tiếp trên thiết bị của bạn</p></div>
+      </header>
+      <div class="input-actions">
+        <label id="uploadZone" class="upload-zone" for="fileInput">
+          <input type="file" id="fileInput" accept="image/*">
+          <span class="upload-symbol" aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg></span>
+          <span class="upload-copy"><strong>Chọn ảnh từ thiết bị</strong><small>JPG, PNG hoặc WEBP · tối đa 10 MB</small></span>
+          <span class="upload-browse">Duyệt ảnh</span>
+        </label>
+        <button id="btnCamera" class="btn btn-camera"><span>◉</span> Dùng camera</button>
+      </div>
+      <div class="stage-wrap">
+        <div class="stage">
+          <div id="placeholder" class="placeholder">
+            <span class="placeholder-icon"><svg viewBox="0 0 100 82" width="100" height="82" fill="none"><rect x="16" y="12" width="68" height="57" rx="9" stroke="#b4a494" stroke-width="2"/><circle cx="35" cy="30" r="6" fill="#d6c5b4"/><path d="m20 62 20-22 13 13 11-12 16 21" stroke="#d6c5b4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 20V5h15m60 0h15v15M5 62v15h15m60 0h15V62" stroke="#f4ebe1" stroke-width="3" stroke-linecap="round"/></svg></span>
+            <strong>Chưa có ảnh được chọn</strong>
+            <span>Chọn hoặc kéo thả ảnh vào ô phía trên để bắt đầu.</span>
+          </div>
+          <img id="preview" class="d-none" alt="Ảnh đang nhận diện">
+          <video id="video" class="d-none" autoplay playsinline muted></video>
+          <canvas id="overlay" aria-label="Kéo để khoanh vùng ảnh"></canvas><div id="roiBox" class="roi-box" hidden></div>
+        </div>
+        <div class="stage-caption"><span id="stageCaption"><i class="live-indicator"></i> Khung xem trước</span><span id="imageDimensions"></span></div>
+      </div>
+      <div class="capture-row">
+        <span id="captureHint">Chọn ảnh hoặc chụp ảnh để bắt đầu.</span>
+        <button id="btnCapture" class="btn btn-capture d-none" type="button" disabled><span>◉</span> Chụp ảnh</button>
+      </div>
+      <div class="region-actions" aria-label="Chọn vùng nhận diện">
+        <button id="btnFull" class="btn btn-outline-secondary" type="button" disabled>▣ Toàn ảnh</button>
+        <button id="btnClearRegion" class="btn btn-outline-secondary" type="button" disabled>× Xóa vùng</button>
+        <span id="regionLabel">Chưa chọn vùng</span>
+      </div>
+      <div class="analyze-row"><button id="btnAnalyze" type="button" class="btn btn-primary" disabled>✦ Phân tích ảnh</button><small>Chỉ nhận diện khi bạn bấm nút. Kéo trực tiếp trên ảnh để chọn vùng.</small></div>
+      <div class="controls-block">
+        <details class="recognition-options">
+          <summary>Tùy chỉnh nhận diện <span>Ngưỡng &amp; chế độ quét</span></summary>
+          <div class="recognition-options-body">
+            <div class="control-title"><label for="threshold">Ngưỡng tin cậy</label><span><b id="thLabel">35</b>%</span></div>
+            <input type="range" id="threshold" min="10" max="95" value="35" class="form-range">
+            <div class="range-scale"><span>10%</span><span>Ngưỡng thấp có thể tăng kết quả sai</span><span>95%</span></div>
+            <label class="detail-scan-control scan-mode-control" for="scanMode">
+              <span><strong>Mức quét vật thể</strong><small>Chế độ tối đa quét toàn ảnh bằng lưới vùng chồng lấn để bắt vật thể nhỏ.</small></span>
+              <select id="scanMode" class="form-select scan-mode-select">
+                <option value="fast" selected>Nhanh</option>
+                <option value="balanced">Cân bằng</option>
+                <option value="maximum">Tối đa - nhiều vật nhỏ</option>
+              </select>
+            </label>
+            <label class="detail-scan-control" for="detailScan">
+              <input id="detailScan" type="checkbox" checked>
+              <span><strong>Quét thêm vùng phóng to</strong><small>Tìm thêm vật thể nhỏ; thời gian phân tích sẽ lâu hơn.</small></span>
+            </label>
+            <label class="detail-scan-control"><input id="extendedModel" type="checkbox"><span><strong>Nhận diện mở rộng (OWL-ViT)</strong><small>Tự thử tìm quạt nếu COCO không nhận diện được vật thể; bật để tìm thêm nhãn ngoài COCO. Lần đầu cần Internet và có thể tải lâu.</small></span></label>
+            <label class="detail-scan-control"><input id="sceneModel" type="checkbox" checked><span><strong>Gợi ý nội dung và bối cảnh vùng ảnh (MobileNet)</strong><small>Gợi ý công viên, đường phố, trong nhà hoặc bãi biển; không dùng để đếm vật thể.</small></span></label>
+          </div>
+        </details>
+        <div class="action-row">
+          <button id="btnSave" class="btn btn-primary flex-fill" disabled><span>＋</span> Lưu kết quả</button>
+          <button id="btnDownload" class="btn btn-download flex-fill" disabled><span>↓</span> Tải ảnh</button>
+        </div>
+        <small id="saveHint" class="save-hint"></small>
+      </div>
+    </article>
+
+    <article class="workspace-card results-card">
+      <header class="card-heading result-heading">
+        <div class="heading-icon heading-icon-purple"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9V5a1 1 0 0 1 1-1h4m6 0h4a1 1 0 0 1 1 1v4M4 15v4a1 1 0 0 0 1 1h4m6 0h4a1 1 0 0 0 1-1v-4M8 12h8M12 8v8"/></svg></div>
+        <div><h2>Kết quả nhận diện</h2><p>Vật thể, độ tin cậy và phân tích ảnh</p></div>
+        <span id="resultState" class="result-state">Chưa phân tích</span>
+      </header>
+      <div class="result-tabs" role="tablist" aria-label="Các chế độ xem kết quả">
+        <button class="result-tab active" type="button" data-result-tab="results">Kết quả <span class="tab-count" id="resultCount">0</span></button>
+        <button class="result-tab" type="button" data-result-tab="analysis">Phân tích</button>
+        <button class="result-tab" type="button" data-result-tab="map">Sơ đồ tư duy</button>
+        <div class="result-language" title="Nhãn nhận diện hiển thị bằng tiếng Việt khi có bản dịch">Tiếng Việt</div>
+      </div>
+      <div class="result-pane active" data-result-pane="results">
+        <div class="metrics-row">
+          <div class="metric-tile"><span class="metric-icon blue">◈</span><div><small>Đối tượng tìm thấy</small><strong id="metricObjects">—</strong></div></div>
+          <div class="metric-tile"><span class="metric-icon violet">⌁</span><div><small>Thời gian xử lý</small><strong><span id="ms">0</span><small> ms</small></strong></div></div>
+          <div class="metric-tile"><span class="metric-icon green">▧</span><div><small>Nguồn ảnh</small><strong id="metricSource">—</strong></div></div>
+        </div>
+        <div class="result-section-title"><div><h3>Đối tượng được nhận diện</h3><span>COCO-SSD mặc định; có thể bật mô hình bổ sung trong Tùy chỉnh.</span></div><span class="confidence-label">ĐỘ TIN CẬY ƯỚC TÍNH</span></div>
+        <div class="table-wrap">
+          <table class="table table-results">
+            <thead><tr><th>Đối tượng</th><th>Độ tin cậy</th></tr></thead>
+            <tbody id="resultBody"><tr class="empty-row"><td colspan="2"><span class="empty-state-icon">⌕</span><br>Chưa có dữ liệu phân tích<br><small>Tải ảnh lên để bắt đầu</small></td></tr></tbody>
+          </table>
+        </div>
+        <div id="summary" class="result-summary">Kết quả nhận diện sẽ hiển thị tại đây.</div>
+      </div>
+      <div class="result-pane" data-result-pane="analysis">
+        <div class="analysis-intro"><span class="analysis-spark">✦</span><div><h3>Phân tích tổng quan</h3><p>Kết hợp gợi ý vùng ảnh với nhãn, độ tin cậy và vị trí vật thể.</p></div></div>
+        <div id="analysisContent" class="analysis-content"><div class="analysis-empty"><span>◌</span><strong>Đang chờ hình ảnh</strong><small>Phân tích chi tiết xuất hiện sau khi chạy nhận diện.</small></div></div>
+        <div class="analysis-note">Kết quả là gợi ý từ các mô hình COCO-SSD và ImageNet, không phải mô tả do con người xác minh. Vật thể ngoài các lớp đã học, ảnh mờ hoặc vật bị che có thể bị bỏ sót hoặc phân loại sai.</div>
+      </div>
+      <div class="result-pane mindmap-pane" data-result-pane="map">
+        <div class="mindmap-title"><h3>Bản đồ phân nhóm</h3><span>Chủ đề trung tâm → nhánh đối tượng, xếp theo số lượng</span></div>
+        <div id="mindmapContent" class="mindmap-content"><div class="analysis-empty"><span>✧</span><strong>Chưa có sơ đồ</strong><small>Tải ảnh lên để xem các nhóm đối tượng.</small></div></div>
+      </div>
+      <footer class="results-footer"><span><i class="live-indicator"></i> Hình ảnh được xử lý trực tiếp trên trình duyệt</span><span>COCO-SSD · MobileNet · OWL-ViT</span></footer>
+    </article>
+  </section>
+  <section class="studio-tips" aria-label="Hướng dẫn sử dụng"><div><span class="tip-number">01</span><strong>Ảnh rõ, đủ sáng</strong><p>Đối tượng rõ nét giúp mô hình dễ phát hiện hơn.</p></div><div><span class="tip-number">02</span><strong>Điều chỉnh chế độ quét</strong><p>Chọn Tối đa để quét thêm các vật thể nhỏ.</p></div><div><span class="tip-number">03</span><strong>Kiểm tra lại kết quả</strong><p>Độ tin cậy ước tính không đảm bảo nhận diện luôn đúng.</p></div></section>
+</main>
+
+<div id="siteFooter"></div>
+<script src="vendor/bootstrap.bundle.min.js"></script>
+<script src="js/common.js"></script>
+<script src="js/detect.js"></script>
+</body>
+</html>
