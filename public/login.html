@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Đăng nhập — AI Vision</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=1">
   <link href="vendor/bootstrap.min.css" rel="stylesheet">
   <link href="css/style.css" rel="stylesheet">
   <link href="css/vision-studio.css" rel="stylesheet">
@@ -13,16 +14,14 @@
 <main class="auth-page">
   <section class="auth-layout">
     <aside class="auth-visual">
-      <a class="auth-brand text-decoration-none" href="/index.html"><span class="brand-mark">✦</span> AI Vision</a>
-      <div class="auth-art" aria-hidden="true"><img src="assets/vision-art.svg" alt=""></div>
+      <img class="auth-photo" src="assets/studio-scene.jpg" width="1536" height="1024" alt="">
       <div class="auth-message">
-        <h1>Hiểu hình ảnh,<br>ngay tại nơi bạn làm việc.</h1>
+        <h2>Hiểu hình ảnh,<br>ngay tại nơi bạn làm việc.</h2>
         <p>Phân tích hình ảnh rõ ràng, lưu kết quả và xem lại bất cứ lúc nào.</p>
       </div>
-      <div class="auth-feature"><span>✓</span> Ảnh được xử lý trực tiếp trên trình duyệt</div>
     </aside>
-    <section class="auth-form-panel"><div class="auth-kicker">ĐĂNG NHẬP TÀI KHOẢN</div>
-      <h2>Chào mừng trở lại</h2>
+    <section class="auth-form-panel">
+      <h1>Chào mừng trở lại</h1>
       <p class="auth-subtitle">Đăng nhập để tiếp tục không gian làm việc của bạn.</p>
       <div id="msg" class="alert alert-danger d-none" role="alert"></div>
       <form id="loginForm">
@@ -32,9 +31,13 @@
           <input id="lgPass" type="password" class="form-control" placeholder="Nhập mật khẩu" autocomplete="current-password" required></div>
         <button id="btnLogin" class="btn btn-primary auth-submit w-100" type="submit">Đăng nhập <span class="ms-1">→</span></button>
       </form>
-      <div class="auth-divider">hoặc</div>
-      <p class="auth-terms">Chưa có tài khoản? <a href="/register.html">Tạo tài khoản mới</a></p>
-      <p class="auth-terms"><a href="/index.html">← Quay lại phân tích ảnh không cần đăng nhập</a></p>
+      <div class="auth-footer">
+        <p class="auth-switch">Chưa có tài khoản? <a href="/register.html">Tạo tài khoản mới</a></p>
+        <a class="auth-guest-link" href="/index.html">
+          <span class="auth-guest-icon" aria-hidden="true">←</span>
+          <span class="auth-guest-copy"><strong>Quay lại phân tích ảnh</strong><small>Không cần đăng nhập</small></span>
+        </a>
+      </div>
     </section>
   </section>
 </main>

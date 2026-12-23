@@ -3,20 +3,21 @@ const express = require('express');
 const session = require('express-session');
 const bcrypt = require('bcryptjs');
 const path = require('path');
+const { randomBytes } = require('node:crypto');
 const db = require('./db');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const ROLES = ['admin', 'nhanvien', 'nguoidung'];
 
+app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json({ limit: '1mb' }));
 app.use(session({
-  secret: process.env.SESSION_SECRET || 'doi-chuoi-bi-mat-nay-truoc-khi-nop',
+  secret: process.env.SESSION_SECRET || randomBytes(32).toString('hex'),
   resave: false,
   saveUninitialized: false,
   cookie: { httpOnly: true, sameSite: 'lax', maxAge: 1000 * 60 * 60 * 8 }
 }));
-app.use(express.static(path.join(__dirname, 'public')));
 
 // ---------- Middleware ----------
 // Luôn đọc lại người dùng từ DB để quyền thay đổi có hiệu lực ngay
@@ -50,8 +51,19 @@ function startSession(req, res, user, status = 200) {
   });
 }
 
+async function createUser(username, password, name, role) {
+  const passwordHash = await bcrypt.hash(password, 10);
+  const insert = db.prepare(`
+    INSERT INTO users (username, password_hash, full_name, role) VALUES (?, ?, ?, ?)
+    ON CONFLICT(username) DO NOTHING`
+  ).run(username, passwordHash, name || username, role);
+  if (!insert.changes) return null;
+  return db.prepare('SELECT id, username, full_name, role, created_at FROM users WHERE id = ?')
+    .get(insert.lastInsertRowid);
+}
+
 // ---------- Xác thực ----------
-app.post('/api/register', (req, res) => {
+app.post('/api/register', async (req, res, next) => {
   const { username, password, full_name } = req.body || {};
   if (typeof username !== 'string' || !/^[a-zA-Z0-9_]{3,30}$/.test(username))
     return res.status(400).json({ error: 'Tên đăng nhập 3-30 ký tự: chữ, số hoặc dấu _' });
@@ -62,20 +74,23 @@ app.post('/api/register', (req, res) => {
   if (db.prepare('SELECT id FROM users WHERE username = ?').get(username))
     return res.status(409).json({ error: 'Tên đăng nhập đã tồn tại' });
 
-  const info = db.prepare('INSERT INTO users (username, password_hash, full_name, role) VALUES (?, ?, ?, ?)')
-    .run(username, bcrypt.hashSync(password, 10), name || username, 'nguoidung');
-  const user = db.prepare('SELECT id, username, full_name, role FROM users WHERE id = ?').get(info.lastInsertRowid);
-  startSession(req, res, user, 201);
+  try {
+    const user = await createUser(username, password, name, 'nguoidung');
+    if (!user) return res.status(409).json({ error: 'Tên đăng nhập đã tồn tại' });
+    startSession(req, res, user, 201);
+  } catch (error) { next(error); }
 });
 
-app.post('/api/login', (req, res) => {
+app.post('/api/login', async (req, res, next) => {
   const { username, password } = req.body || {};
   if (typeof username !== 'string' || typeof password !== 'string')
     return res.status(400).json({ error: 'Thiếu tên đăng nhập hoặc mật khẩu' });
-  const u = db.prepare('SELECT * FROM users WHERE username = ?').get(username);
-  if (!u || !bcrypt.compareSync(password, u.password_hash))
-    return res.status(401).json({ error: 'Sai tên đăng nhập hoặc mật khẩu' });
-  startSession(req, res, u);
+  try {
+    const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username);
+    if (!user || !await bcrypt.compare(password, user.password_hash))
+      return res.status(401).json({ error: 'Sai tên đăng nhập hoặc mật khẩu' });
+    startSession(req, res, user);
+  } catch (error) { next(error); }
 });
 
 app.post('/api/logout', (req, res) => {
@@ -102,7 +117,14 @@ app.post('/api/history', requireLogin, (req, res) => {
     const b = r && Array.isArray(r.bbox) ? r.bbox.map(Number) : [];
     if (!cls || !(score >= 0 && score <= 1) || b.length !== 4 || b.some(n => !Number.isFinite(n)))
       return res.status(400).json({ error: 'Dữ liệu đối tượng không hợp lệ' });
-    items.push({ cls, score, b });
+    const color = r.color;
+    const human = /^(?:openworld:(?:an? )?)?(?:person|human|hand)$/i.test(cls.trim());
+    const validColor = !human && color && typeof color.name === 'string' && color.name.trim() &&
+      typeof color.hex === 'string' && /^#[0-9a-f]{6}$/i.test(color.hex);
+    const person = /^(?:openworld:(?:an? )?)?(?:person|human)$/i.test(cls.trim());
+    const gender = person && ['Nam', 'Nữ', 'Khác'].includes(r.gender) ? r.gender : null;
+    items.push({ cls, score, b, colorName: validColor ? color.name.trim().slice(0, 32) : null,
+      colorHex: validColor ? color.hex.toLowerCase() : null, gender });
   }
 
   const count = {};
@@ -113,7 +135,7 @@ app.post('/api/history', requireLogin, (req, res) => {
     (user_id, source, image_name, threshold, inference_ms, object_count, summary)
     VALUES (?, ?, ?, ?, ?, ?, ?)`);
   const insertItem = db.prepare(`INSERT INTO history_items
-    (history_id, class_name, score, x, y, w, h) VALUES (?, ?, ?, ?, ?, ?, ?)`);
+    (history_id, class_name, score, x, y, w, h, color_name, color_hex, gender) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
 
   const save = db.transaction(() => {
     const info = insertHistory.run(
@@ -123,7 +145,8 @@ app.post('/api/history', requireLogin, (req, res) => {
       Number.isFinite(Number(inference_ms)) ? Number(inference_ms) : null,
       items.length, summary
     );
-    items.forEach(i => insertItem.run(info.lastInsertRowid, i.cls, i.score, i.b[0], i.b[1], i.b[2], i.b[3]));
+    items.forEach(i => insertItem.run(info.lastInsertRowid, i.cls, i.score, i.b[0], i.b[1], i.b[2], i.b[3],
+      i.colorName, i.colorHex, i.gender));
     return info.lastInsertRowid;
   });
 
@@ -158,7 +181,7 @@ app.get('/api/history/:id', requireLogin, (req, res) => {
     .get(req.params.id);
   if (!h) return res.status(404).json({ error: 'Không tìm thấy bản ghi' });
   if (h.user_id !== req.user.id && !canViewAll(req.user)) return res.status(403).json({ error: 'Bạn không có quyền xem' });
-  const items = db.prepare('SELECT class_name, score, x, y, w, h FROM history_items WHERE history_id = ? ORDER BY score DESC')
+  const items = db.prepare('SELECT class_name, score, x, y, w, h, color_name, color_hex, gender FROM history_items WHERE history_id = ? ORDER BY score DESC')
     .all(h.id);
   res.json({ ...h, items });
 });
@@ -197,7 +220,7 @@ app.get('/api/users', requireRole('admin'), (req, res) => {
     FROM users u ORDER BY u.id`).all());
 });
 
-app.post('/api/users', requireRole('admin'), (req, res) => {
+app.post('/api/users', requireRole('admin'), async (req, res, next) => {
   const body = req.body || {};
   const { password, full_name, role } = body;
   const username = typeof body.username === 'string' ? body.username.trim() : '';
@@ -211,11 +234,11 @@ app.post('/api/users', requireRole('admin'), (req, res) => {
     return res.status(409).json({ error: 'Tên đăng nhập đã tồn tại' });
 
   const name = typeof full_name === 'string' ? full_name.trim().slice(0, 100) : '';
-  const info = db.prepare('INSERT INTO users (username, password_hash, full_name, role) VALUES (?, ?, ?, ?)')
-    .run(username, bcrypt.hashSync(password, 10), name || username, role);
-  const user = db.prepare('SELECT id, username, full_name, role, created_at FROM users WHERE id = ?')
-    .get(info.lastInsertRowid);
-  res.status(201).json({ user });
+  try {
+    const user = await createUser(username, password, name, role);
+    if (!user) return res.status(409).json({ error: 'Tên đăng nhập đã tồn tại' });
+    res.status(201).json({ user });
+  } catch (error) { next(error); }
 });
 
 app.put('/api/users/:id/role', requireRole('admin'), (req, res) => {

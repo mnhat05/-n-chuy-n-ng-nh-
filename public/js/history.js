@@ -65,12 +65,14 @@ $('rows').addEventListener('click', async e => {
            ${h.source === 'camera' ? 'Camera' : 'Tải ảnh'} · ${esc(h.image_name)}<br>
            Ngưỡng: ${Math.round((h.threshold || 0) * 100)}% · Xử lý: ${Math.round(h.inference_ms || 0)} ms ·
            ${h.object_count} đối tượng</p>
-        <table class="table table-sm">
-          <thead><tr><th>Đối tượng</th><th>Độ tin cậy</th><th>Vị trí (x, y)</th><th>Kích thước (w × h)</th></tr></thead>
-          <tbody>${h.items.map(i => `<tr><td>${esc(classNameVi(i.class_name))}</td><td>${(i.score * 100).toFixed(1)}%</td>
+        <div class="table-responsive"><table class="table table-sm">
+          <thead><tr><th>Đối tượng</th><th>Độ tin cậy</th><th>Màu sắc</th><th>Giới tính</th><th>Vị trí (x, y)</th><th>Kích thước (w × h)</th></tr></thead>
+          <tbody>${h.items.map(i => `<tr><td>${esc(classNameVi(i.class_name))}<small class="result-object-meta">${OBJECT_GROUP_NAMES[objectGroup(i.class_name)]}</small></td><td>${(i.score * 100).toFixed(1)}%</td>
+            <td>${renderObjectColor(i.class_name, { name: i.color_name, hex: i.color_hex })}</td>
+            <td>${isPersonClass(i.class_name) ? esc(i.gender || 'Chưa xác nhận') : '—'}</td>
             <td>${Math.round(i.x)}, ${Math.round(i.y)}</td><td>${Math.round(i.w)} × ${Math.round(i.h)}</td></tr>`).join('')
-            || '<tr><td colspan="4" class="text-muted">Không có đối tượng</td></tr>'}</tbody>
-        </table>`;
+            || '<tr><td colspan="6" class="text-muted">Không có đối tượng</td></tr>'}</tbody>
+        </table></div>`;
       new bootstrap.Modal($('detailModal')).show();
     } else if (d) {
       if (!confirm('Xóa bản ghi #' + d + '?')) return;
